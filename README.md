@@ -70,3 +70,9 @@ I’m Manigopal Kakkireni, a Computer Science student at VIT-AP University based
 
 - [Photography on Google Drive](https://drive.google.com/drive/folders/1BfT4KOwmd3pu-WSQamVkINPBarFaIVsd?usp=share_link)
 - [Certificates on Google Drive](https://drive.google.com/drive/folders/1szoF0P-E1_urwL1bY6nvVYu29shk83we?usp=sharing)
+
+## Deploy to Netlify
+
+Connect this repository to Netlify and deploy the `main` branch. The included `netlify.toml` sets the publish directory to `public`, the functions directory to `netlify/functions`, and Node.js to 22. Leave the build command and base directory blank. Netlify Functions serve the GitHub and LeetCode API routes, and redirects support direct links to portfolio pages.
+
+The optional environment variables are `GITHUB_USERNAME` and `LEETCODE_USERNAME`. The defaults work for this portfolio. Use `npm start` for local development.

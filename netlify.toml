@@ -1,0 +1,49 @@
+[build]
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/simple"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/spectate/solar"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/spectate"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/spectate/commits"
+  to = "/spectate/github"
+  status = 301
+
+[[redirects]]
+  from = "/spectate/startups/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/spectate/workbench/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
