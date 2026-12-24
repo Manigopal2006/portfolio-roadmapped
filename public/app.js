@@ -14,11 +14,24 @@ const glyphs = {
 const canvas = document.querySelector('#matrix');
 const ctx = canvas.getContext('2d');
 const lines = ['MANIGOPAL', 'KAKKIRENI'];
-let effect = 'wave';
 let frame;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let motionPaused = reducedMotion.matches;
+let elapsed = 0;
+let lastFrameTime = null;
+let animation;
+function chooseNameAnimation() {
+  animation = {
+    effect: Math.random() < .5 ? 'wave' : 'sequential',
+    direction: Math.random() < .5 ? 1 : -1,
+    phase: Math.random() * Math.PI * 2
+  };
+  elapsed = 0;
+}
+chooseNameAnimation();
 function drawMatrix(time = 0) {
   const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) { lastFrameTime = null; return; }
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const width = Math.max(1, Math.round(rect.width * dpr));
   const height = Math.max(1, Math.round(rect.height * dpr));
@@ -31,14 +44,19 @@ function drawMatrix(time = 0) {
   const off = styles.getPropertyValue('--matrix-off').trim();
   const unit = width / 56;
   const yUnit = height / 16;
-  const tick = Math.floor(time / 1000);
+  if (!motionPaused && lastFrameTime !== null) elapsed += Math.min(100, Math.max(0, time - lastFrameTime));
+  lastFrameTime = motionPaused ? null : time;
+  if (elapsed >= 18000) chooseNameAnimation();
+  const tick = Math.floor(elapsed / 1000);
   ctx.clearRect(0, 0, width, height);
   lines.forEach((line, row) => {
     [...line].forEach((letter, col) => {
       const pattern = glyphs[letter];
-      const intensity = reducedMotion.matches ? .9 : effect === 'sequential'
-        ? ((tick % 9 === col) ? 1 : .56)
-        : .68 + .32 * Math.cos((time / 1000 - col * .55) * Math.PI);
+      const letterIndex = row * line.length + col;
+      const activeLetter = animation.direction === 1 ? tick : 17 - tick;
+      const intensity = motionPaused ? .94 : animation.effect === 'sequential'
+        ? (activeLetter === letterIndex ? 1 : .68)
+        : .82 + .18 * Math.cos(animation.phase + elapsed / 1000 * 2 - animation.direction * letterIndex * .55);
       for (let y = 0; y < 7; y++) {
         for (let x = 0; x < 5; x++) {
           const lit = pattern[y][x] === '1';
@@ -59,29 +77,32 @@ function drawMatrix(time = 0) {
   });
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
-  if (!reducedMotion.matches) frame = requestAnimationFrame(drawMatrix);
+  if (!motionPaused) frame = requestAnimationFrame(drawMatrix);
 }
 function restartMatrix() {
   cancelAnimationFrame(frame);
   drawMatrix(performance.now());
 }
 new ResizeObserver(restartMatrix).observe(canvas);
-reducedMotion.addEventListener('change', restartMatrix);
+const motionButton = document.querySelector('#motion-toggle');
+function updateMotionControl() {
+  motionButton.textContent = motionPaused ? 'Play animation' : 'Pause animation';
+  motionButton.setAttribute('aria-label', (motionPaused ? 'Play' : 'Pause') + ' name animation');
+}
+motionButton.addEventListener('click', () => {
+  motionPaused = !motionPaused;
+  lastFrameTime = null;
+  updateMotionControl();
+  restartMatrix();
+});
+reducedMotion.addEventListener('change', () => {
+  motionPaused = reducedMotion.matches;
+  lastFrameTime = null;
+  updateMotionControl();
+  restartMatrix();
+});
+updateMotionControl();
 
-const content = {
-  normal: [
-    { id: 'bio', label: 'About me', kicker: 'Profile', title: 'About me', type: 'bio' },
-    { id: 'projects', label: 'Projects', kicker: 'Selected work', title: 'Projects', type: 'projects' },
-    { id: 'credentials', label: 'Credentials', kicker: 'Learning', title: 'Certificates', type: 'credentials' },
-    { id: 'location', label: 'Location', kicker: 'Location', title: 'Hyderabad, India', type: 'location' }
-  ],
-  spectate: [
-    { id: 'github', label: 'GitHub', kicker: 'Code', title: 'GitHub activity', type: 'github' },
-    { id: 'leetcode', label: 'LeetCode', kicker: 'Practice', title: 'LeetCode', type: 'leetcode' },
-    { id: 'startups', label: 'Startup ideas', kicker: 'Explorations', title: 'Startup ideas', type: 'startups' },
-    { id: 'workbench', label: 'Undeployed work', kicker: 'Workbench', title: 'Undeployed work', type: 'workbench' }
-  ]
-};
 const projects = [
   { name: 'Custom OS Microkernel', desc: 'A custom microkernel exploring local thread execution, process snapshots and interrupt-driven I/O.', tags: ['C', 'C++', 'Linux', 'IPC'] },
   { name: 'Dynamic Headlight Management', desc: 'A predictive model for adjusting headlight intensity using ambient light and PWM control.', tags: ['C++', 'MATLAB', 'Embedded RTOS'] },
@@ -111,11 +132,15 @@ function dateLabel(date) {
   const value = new Date(date);
   return Number.isNaN(value.getTime()) ? 'Unknown date' : value.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
-function rows(items, status = 'PROJECT') {
+function routeLink(path, label, className = '') {
+  return `<a data-route href="${escapeHtml(path)}" class="${className}">${escapeHtml(label)}</a>`;
+}
+function rows(items, status, parent) {
+  const children = PortfolioRoutes.children(parent);
   return '<div class="entry-list">' + items.map((p, i) => `
     <article class="entry-row">
       <div class="entry-number">${String(i + 1).padStart(2, '0')}</div>
-      <div><div class="entry-label">${status}</div><h3>${p.name}</h3><p>${p.desc}</p>
+      <div><div class="entry-label">${status}</div><h3>${children[i] ? routeLink(children[i].path, p.name) : escapeHtml(p.name)}</h3><p>${p.desc}</p>
       <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>
     </article>`).join('') + '</div>';
 }
@@ -128,19 +153,22 @@ function bodyFor(type) {
         <div><div class="meta-label">Degree</div><div class="meta-value">B.Tech CSE · 2027</div></div>
         <div><div class="meta-label">Based in</div><div class="meta-value">Hyderabad, India</div></div>
       </div>`;
-    case 'projects': return rows(projects);
-    case 'credentials': return '<div class="credential-list">' + credentials.map(([name, issuer]) => `<article class="credential-row"><span class="credential-mark" aria-hidden="true">✧</span><div><h3>${name}</h3><p>${issuer}</p></div></article>`).join('') + '</div>';
+    case 'projects': return rows(projects, 'PROJECT', '/normal/projects');
+    case 'credentials': return '<div class="credential-list">' + credentials.map(([name, issuer], i) => `<article class="credential-row"><span class="credential-mark" aria-hidden="true">✧</span><div><h3>${routeLink(PortfolioRoutes.children('/normal/credentials')[i].path, name)}</h3><p>${issuer}</p></div></article>`).join('') + '</div>';
     case 'location': return `<p class="section-description">Based in Hyderabad, Telangana, India.</p>
       <img class="location-map" src="/hyderabad.svg" alt="Schematic map of Hyderabad showing nearby landmarks" loading="lazy">
       <button class="map-toggle" type="button" aria-expanded="false">Show interactive map</button>
       <a class="external-link" href="https://www.openstreetmap.org/?mlat=17.3850&amp;mlon=78.4867#map=12/17.3850/78.4867" target="_blank" rel="noopener noreferrer">Open map ↗</a>`;
-    case 'github': return '<div id="github-feed" aria-live="polite"><p class="section-description">Loading public GitHub activity…</p></div>';
+    case 'github':
+    case 'solar':
+    case 'commits':
+    case 'repositories': return '<div id="github-feed" aria-live="polite"><p class="section-description">Loading public GitHub activity…</p></div>';
     case 'leetcode': return `<form id="leetcode-form" class="profile-form">
       <label for="leetcode-username">LeetCode username</label>
       <div><input id="leetcode-username" name="username" required pattern="[a-zA-Z0-9_-]{1,30}" maxlength="30" placeholder="Enter username"><button type="submit">Load profile</button></div>
       </form><div id="leetcode-feed" aria-live="polite"><p class="section-description">Enter a username to view public problem statistics.</p></div>`;
-    case 'startups': return '<p class="section-description">Early ideas inspired by my interests in engineering and motorsport.</p>' + rows(startupIdeas, 'CONCEPT');
-    case 'workbench': return '<p class="section-description">Systems projects from my workbench. Deployment status has not been confirmed.</p>' + rows(projects, 'WORKBENCH');
+    case 'startups': return '<p class="section-description">Early ideas inspired by my interests in engineering and motorsport.</p>' + rows(startupIdeas, 'CONCEPT', '/spectate/startups');
+    case 'workbench': return '<p class="section-description">Systems projects from my workbench. Deployment status has not been confirmed.</p>' + rows(projects, 'WORKBENCH', '/spectate/workbench');
     default: return '';
   }
 }
@@ -154,22 +182,41 @@ async function getJson(url) {
 function stat(label, value) {
   return `<div><div class="meta-label">${escapeHtml(label)}</div><div class="stat-value">${escapeHtml(value)}</div></div>`;
 }
-async function loadGithub() {
+function githubTopics() {
+  return '<div class="topic-links">' + PortfolioRoutes.children('/spectate/github').map(p => routeLink(p.path, p.label + ' →')).join('') + '</div>';
+}
+function activityRows(items, kind) {
+  if (!items.length) return '<p class="section-description">No public activity found in the available sample.</p>';
+  return '<div class="activity-list">' + items.map(item => {
+    const commit = kind === 'commits';
+    const title = commit ? item.message : item.name;
+    const subtitle = commit ? item.repo + ' · ' + item.sha.slice(0, 7) : item.language || 'Repository';
+    return `<a class="activity-row" href="${githubLink(item.url)}" target="_blank" rel="noopener noreferrer"><span class="activity-date">${dateLabel(commit ? item.date : item.updated)}</span><span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(subtitle)}</small></span><span>↗</span></a>`;
+  }).join('') + '</div>';
+}
+async function loadGithub(page) {
   const feed = document.querySelector('#github-feed');
-  if (!feed) return;
   try {
     const data = await getJson('/api/github');
-    if (!feed.isConnected) return;
-    feed.innerHTML = `<a class="external-link" href="${githubLink(data.url)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(data.username)} ↗</a>
-      <div class="stats-line">${stat('Repositories', data.repos)}${stat('Followers', data.followers)}${stat('Following', data.following)}${stat('Stars', data.stars)}</div>
-      <h3 class="subheading">Recent commits</h3>
-      <p class="section-description">Public commits from recent repositories.</p>
-      <div class="activity-list">${data.commits.length ? data.commits.map(c => `<a class="activity-row" href="${githubLink(c.url)}" target="_blank" rel="noopener noreferrer"><span class="activity-date">${dateLabel(c.date)}</span><span><strong>${escapeHtml(c.message)}</strong><small>${escapeHtml(c.repo)} · ${escapeHtml(c.sha.slice(0, 7))}</small></span><span>↗</span></a>`).join('') : '<p class="section-description">No recent public commits found in the sampled repositories.</p>'}</div>
-      ${data.partial ? '<p class="section-description">Some repositories could not be loaded.</p>' : ''}
-      <h3 class="subheading">Recently updated repositories</h3>
-      <div class="activity-list">${data.recentRepos.map(r => `<a class="activity-row" href="${githubLink(r.url)}" target="_blank" rel="noopener noreferrer"><span class="activity-date">${dateLabel(r.updated)}</span><span><strong>${escapeHtml(r.name)}</strong><small>${escapeHtml(r.language || 'Repository')}</small></span><span>↗</span></a>`).join('')}</div>`;
+    if (currentPage !== page) return;
+    if (!feed || !feed.isConnected) return;
+    if (page.type === 'solarHome') {
+      feed.innerHTML = '<div id="solar-model"></div>';
+      mountSolarView(feed.querySelector('#solar-model'), data);
+    } else if (page.type === 'github') {
+      feed.innerHTML = `<a class="external-link" href="${githubLink(data.url)}" target="_blank" rel="noopener noreferrer">@${escapeHtml(data.username)} ↗</a>
+        <div class="stats-line">${stat('Repositories', data.repos)}${stat('Followers', data.followers)}${stat('Following', data.following)}${stat('Stars', data.stars)}</div>${githubTopics()}`;
+    } else if (page.type === 'solar') {
+      feed.innerHTML = '<div id="solar-model"></div>';
+      mountSolarView(feed.querySelector('#solar-model'), data);
+    } else if (page.type === 'commits') {
+      feed.innerHTML = '<p class="section-description">Recent public commits from the sampled repositories.</p>' + activityRows(data.commits, 'commits');
+    } else if (page.type === 'repositories') {
+      feed.innerHTML = '<p class="section-description">Public repositories ordered by recent updates.</p>' + activityRows(data.solarRepos || data.recentRepos, 'repositories');
+    }
+    if (data.partial && page.type !== 'github') feed?.insertAdjacentHTML('beforeend', '<p class="section-description">Some repository activity could not be loaded.</p>');
   } catch {
-    if (feed.isConnected) feed.innerHTML = '<p class="section-description">GitHub activity is unavailable right now.</p><a class="external-link" href="https://github.com/Manigopal2006" target="_blank" rel="noopener noreferrer">Visit GitHub ↗</a>';
+    if (feed?.isConnected) feed.innerHTML = '<p class="section-description">GitHub activity is unavailable right now.</p><a class="external-link" href="https://github.com/Manigopal2006" target="_blank" rel="noopener noreferrer">Visit GitHub ↗</a>';
   }
 }
 async function loadLeetcode() {
@@ -203,39 +250,38 @@ async function loadLeetcode() {
   try {
     const config = await getJson('/api/config');
     if (!form.isConnected) return;
-    const username = saved || config.leetcodeUser;
+    const username = saved || config.leetcodeUser || 'manigopal_Kakkireni';
     if (username && !input.value) { input.value = username; load(username); }
   } catch {
     if (saved && form.isConnected && !input.value) { input.value = saved; load(saved); }
   }
 }
 let mode = 'normal';
-let observer;
-function renderMode(next) {
-  mode = next;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  const entries = content[mode];
-  document.querySelector('#section-nav').innerHTML = '<div class="nav-caption">CONTENTS</div>' + entries.map((e, i) =>
-    `<a href="#${e.id}" class="${i === 0 ? 'active' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${e.label}</a>`).join('');
-  document.querySelector('#sections').innerHTML = entries.map(e =>
-    `<section class="panel" id="${e.id}"><div class="section-kicker">${e.kicker}</div><h2>${e.title}</h2>${bodyFor(e.type)}</section>`).join('');
-  if (observer) observer.disconnect();
-  const links = [...document.querySelectorAll('.section-nav a')];
-  function activate(id) {
-    links.forEach(a => {
-      a.classList.toggle('active', a.hash === '#' + id);
-      if (a.hash === '#' + id) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    });
+let currentPage;
+function detailBody(page) {
+  if (page.type === 'credential') {
+    const [name, issuer] = credentials[page.index];
+    return `<div class="detail-copy"><div class="meta-label">Credential</div><h2>${escapeHtml(name)}</h2><p>Issued by ${escapeHtml(issuer)}.</p></div>`;
   }
-  activate(entries[0].id);
-  links.forEach(a => a.addEventListener('click', () => activate(a.hash.slice(1))));
-  observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) activate(entry.target.id);
-  }, { rootMargin: '-10% 0px -55% 0px' });
-  document.querySelectorAll('#sections section').forEach(s => observer.observe(s));
+  const item = (page.type === 'startup' ? startupIdeas : projects)[page.index];
+  const label = page.type === 'startup' ? 'Concept' : page.type === 'workbenchItem' ? 'Workbench' : 'Project';
+  return `<div class="detail-copy"><div class="meta-label">${label}</div><p class="bio-text">${escapeHtml(item.desc)}</p>
+    <div class="tags">${item.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div></div>`;
+}
+function breadcrumbs(page) {
+  const trail = [];
+  let parent = page.parent && PortfolioRoutes.get(page.parent);
+  while (parent) {
+    trail.unshift(routeLink(parent.path, parent.label));
+    parent = parent.parent && PortfolioRoutes.get(parent.parent);
+  }
+  const home = page.mode === 'normal' ? '/simple' : '/';
+  return `<div class="breadcrumbs">${routeLink(home, 'Home')}${trail.map(link => '<span aria-hidden="true">/</span>' + link).join('')}<span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(page.label || page.title)}</span></div>`;
+}
+function bindMap() {
   const mapToggle = document.querySelector('.map-toggle');
-  if (mapToggle) mapToggle.addEventListener('click', () => {
+  if (!mapToggle) return;
+  mapToggle.addEventListener('click', () => {
     const existing = document.querySelector('.interactive-map');
     if (existing) {
       existing.remove();
@@ -253,42 +299,134 @@ function renderMode(next) {
       mapToggle.setAttribute('aria-expanded', 'true');
     }
   });
-  if (mode === 'spectate') { loadGithub(); loadLeetcode(); }
 }
+const expandedSections = new Set();
+function navId(path) { return 'nav-' + (path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'); }
+function renderNavigation(page) {
+  let ancestor = page;
+  while (ancestor.parent) {
+    expandedSections.add(ancestor.parent);
+    ancestor = PortfolioRoutes.get(ancestor.parent);
+    if (!ancestor) break;
+  }
+  function entryHtml(entry) {
+    const children = PortfolioRoutes.children(entry.path);
+    const active = entry.path === page.path;
+    const id = navId(entry.path);
+    const open = expandedSections.has(entry.path);
+    return `<div class="nav-branch">
+      <div class="nav-row">
+        <a data-route href="${entry.path}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${escapeHtml(entry.label)}</a>
+        ${children.length ? `<button class="nav-expand" type="button" data-expand="${entry.path}" aria-label="${escapeHtml((open ? 'Collapse ' : 'Expand ') + entry.label)}" aria-expanded="${open}" aria-controls="${id}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}
+      </div>
+      ${children.length ? `<div class="nav-children" id="${id}" ${open ? '' : 'hidden'}>${children.map(entryHtml).join('')}</div>` : ''}
+    </div>`;
+  }
+  const nav = document.querySelector('#section-nav');
+  nav.innerHTML = `<div class="nav-caption">Explore</div>
+    <button class="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="nav-tree">Explore sections <span>⌄</span></button>
+    <div class="nav-tree" id="nav-tree">${PortfolioRoutes.navigation(page.mode).map(entryHtml).join('')}</div>`;
+  nav.querySelectorAll('[data-expand]').forEach(button => button.addEventListener('click', () => {
+    const path = button.dataset.expand;
+    const open = !expandedSections.has(path);
+    if (open) expandedSections.add(path); else expandedSections.delete(path);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + PortfolioRoutes.get(path).label);
+    document.getElementById(navId(path)).hidden = !open;
+  }));
+  const mobile = nav.querySelector('.nav-mobile-toggle');
+  mobile.addEventListener('click', () => {
+    const open = mobile.getAttribute('aria-expanded') !== 'true';
+    mobile.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('mobile-open', open);
+  });
+  nav.classList.remove('mobile-open');
+}
+function renderPage(page, focus = false) {
+  currentPage = page;
+  mode = page.mode;
+  const home = page.type === 'home' || page.type === 'solarHome';
+  const solarHome = page.type === 'solarHome';
+  document.body.dataset.page = solarHome ? 'solar-home' : home ? 'home' : 'topic';
+  document.querySelector('.hero').hidden = !home;
+  lastFrameTime = null;
+  if (home) restartMatrix(); else cancelAnimationFrame(frame);
+  document.title = solarHome ? 'Manigopal Kakkireni | Solar model' : home ? 'Manigopal Kakkireni | Portfolio' : page.title + ' | Manigopal Kakkireni';
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  renderNavigation(page);
+  const area = document.querySelector('#sections');
+  if (solarHome) {
+    area.innerHTML = `<section class="solar-landing"><div class="solar-heading"><div><p class="section-kicker">GitHub activity</p>
+      <h2>Repository solar model</h2></div>${routeLink('/spectate/github', 'GitHub activity →', 'solar-activity-link')}</div>
+      ${bodyFor('solar')}</section>`;
+  } else if (home) {
+    area.innerHTML = `<section class="panel"><p class="section-kicker">Profile</p><h2>About me</h2>${bodyFor('bio')}
+      <div class="topic-links">${PortfolioRoutes.navigation('normal').filter(p => p.type !== 'home').map(p => routeLink(p.path, p.label + ' →')).join('')}</div></section>`;
+  } else {
+    const detail = ['project', 'credential', 'startup', 'workbenchItem'].includes(page.type);
+    area.innerHTML = `${breadcrumbs(page)}<section class="panel">
+      <p class="section-kicker">${escapeHtml(mode === 'normal' ? 'Portfolio' : 'Solar view')}</p>
+      <h1 class="page-title" tabindex="-1">${escapeHtml(page.title)}</h1>
+      ${detail ? detailBody(page) : bodyFor(page.type)}</section>`;
+  }
+  bindMap();
+  if (mode === 'spectate' && (solarHome || ['github', 'solar', 'commits', 'repositories'].includes(page.type))) loadGithub(page);
+  if (page.type === 'leetcode') loadLeetcode();
+  if (focus) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    (home ? document.querySelector('#name-heading') : area.querySelector('.page-title'))?.focus({ preventScroll: true });
+  }
+}
+function navigate(path) {
+  const page = PortfolioRoutes.get(path);
+  if (!page) return;
+  if (location.pathname !== page.path || location.hash) history.pushState(null, '', page.path);
+  renderPage(page, true);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-route]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || !PortfolioRoutes.get(url.pathname)) return;
+  event.preventDefault();
+  navigate(url.pathname);
+});
 document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
-  if (mode === button.dataset.mode) return;
-  renderMode(button.dataset.mode);
-  if (location.hash && location.hash !== '#home') history.replaceState(null, '', location.pathname + location.search);
-}));
-document.querySelectorAll('[data-effect]').forEach(button => button.addEventListener('click', () => {
-  effect = button.dataset.effect;
-  document.querySelectorAll('[data-effect]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  restartMatrix();
+  navigate(button.dataset.mode === 'normal' ? '/simple' : '/');
 }));
 const themeButton = document.querySelector('#theme');
+const colorInput = document.querySelector('#accent-color');
+function applyColor(color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+  document.documentElement.style.setProperty('--tone', color);
+  colorInput.value = color;
+  restartMatrix();
+}
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeButton.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' mode');
   restartMatrix();
 }
-try { applyTheme(localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'); }
-catch { applyTheme('dark'); }
+try {
+  applyTheme(localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark');
+  applyColor(localStorage.getItem('portfolio-color') || '#d6b98b');
+} catch { applyTheme('dark'); }
 themeButton.addEventListener('click', () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   applyTheme(theme);
   try { localStorage.setItem('portfolio-theme', theme); } catch {}
 });
-function restoreSection() {
-  const id = location.hash.slice(1);
-  const next = content.spectate.some(entry => entry.id === id) ? 'spectate' : 'normal';
-  if (next !== mode) renderMode(next);
-  const target = document.getElementById(id);
-  if (target) target.scrollIntoView();
+colorInput.addEventListener('input', () => {
+  applyColor(colorInput.value);
+  try { localStorage.setItem('portfolio-color', colorInput.value); } catch {}
+});
+function pageFromLocation() {
+  return PortfolioRoutes.get(location.pathname) || PortfolioRoutes.get('/') ;
 }
-renderMode(content.spectate.some(entry => entry.id === location.hash.slice(1)) ? 'spectate' : 'normal');
-if (location.hash) requestAnimationFrame(restoreSection);
-window.addEventListener('hashchange', () => {
-  const id = location.hash.slice(1);
-  if (content.spectate.some(entry => entry.id === id) && mode !== 'spectate' ||
-      content.normal.some(entry => entry.id === id) && mode !== 'normal') restoreSection();
+const legacyPath = location.pathname === '/' && PortfolioRoutes.legacy(location.hash);
+if (legacyPath) history.replaceState(null, '', legacyPath);
+renderPage(pageFromLocation());
+window.addEventListener('popstate', () => {
+  renderPage(pageFromLocation());
+  window.scrollTo({ top: 0, behavior: 'instant' });
 });

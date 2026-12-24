@@ -1,10 +1,11 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const routes = require('./public/routes');
 
 const root = path.join(__dirname, 'public');
 const githubUser = process.env.GITHUB_USERNAME || 'Manigopal2006';
-const leetcodeUser = process.env.LEETCODE_USERNAME || '';
+const leetcodeUser = process.env.LEETCODE_USERNAME || 'manigopal_Kakkireni';
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 const cache = new Map();
 
@@ -21,6 +22,7 @@ async function github(pathname) {
     headers: { 'Accept': 'application/vnd.github+json', 'User-Agent': 'Manigopal-Portfolio' },
     signal: AbortSignal.timeout(10000)
   });
+  if (response.status === 409 && pathname.includes('/commits?')) return [];
   if (!response.ok) throw new Error('GitHub is currently unavailable');
   return response.json();
 }
@@ -31,16 +33,26 @@ async function githubActivity() {
     github('/users/' + githubUser),
     github('/users/' + githubUser + '/repos?type=owner&sort=pushed&per_page=100')
   ]);
-  const recentRepos = repos.filter(r => !r.fork && !r.archived).slice(0, 8);
+  const recentRepos = repos.filter(r => !r.fork && !r.archived).slice(0, 12);
   const results = await Promise.allSettled(recentRepos.map(async repo => {
-    const commits = await github('/repos/' + repo.full_name + '/commits?author=' + encodeURIComponent(githubUser) + '&per_page=5');
+    const commits = await github('/repos/' + repo.full_name + '/commits?author=' + encodeURIComponent(githubUser) + '&per_page=8');
     return commits.map(c => ({
       sha: c.sha, message: c.commit.message.split('\n')[0],
-      date: c.commit.author.date, url: c.html_url, repo: repo.name
+      date: c.commit.committer?.date || c.commit.author.date, url: c.html_url, repo: repo.name
     }));
   }));
   const commits = results.flatMap(r => r.status === 'fulfilled' ? r.value : [])
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 12);
+  const solarRepos = recentRepos.map((repo, index) => ({
+    name: repo.name, url: repo.html_url, language: repo.language,
+    updated: repo.pushed_at || repo.updated_at,
+    commits: results[index].status === 'fulfilled' ? results[index].value.map(c => ({ sha: c.sha, date: c.date })) : []
+  }));
+  let linkedRepos = [];
+  try {
+    const configured = JSON.parse(fs.readFileSync(path.join(__dirname, 'repo-links.json'), 'utf8'));
+    if (Array.isArray(configured)) linkedRepos = configured;
+  } catch {}
   return {
     username: profile.login, url: profile.html_url, repos: profile.public_repos,
     followers: profile.followers, following: profile.following,
@@ -48,7 +60,7 @@ async function githubActivity() {
     recentRepos: recentRepos.slice(0, 5).map(r => ({
       name: r.name, description: r.description, language: r.language, url: r.html_url, updated: r.pushed_at
     })),
-    commits, partial: results.some(r => r.status === 'rejected')
+    solarRepos, linkedRepos, commits, partial: results.some(r => r.status === 'rejected')
   };
 }
 
@@ -91,7 +103,12 @@ http.createServer(async (req, res) => {
     }
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
-  const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
+  const page = routes.get(url.pathname);
+  if (page && ['/spectate', '/spectate/solar'].includes(url.pathname.replace(/\/$/, ''))) {
+    res.writeHead(302, { Location: page.path + url.search }); res.end(); return;
+  }
+  if (!page && !path.extname(url.pathname)) { res.writeHead(404); res.end('Page not found'); return; }
+  const file = path.resolve(root, '.' + (page ? '/index.html' : url.pathname));
   if (!file.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
