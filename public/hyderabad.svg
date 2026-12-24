@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="title desc">
+  <title id="title">Hyderabad location map</title>
+  <desc id="desc">A schematic showing the approximate positions of Hussain Sagar, Charminar, Golconda Fort, and HITEC City.</desc>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#8d7d65" stroke-opacity=".18"/></pattern>
+    <pattern id="water" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4h8" stroke="#8f8068" stroke-opacity=".45"/></pattern>
+  </defs>
+  <rect width="800" height="330" fill="#191815"/>
+  <rect width="800" height="330" fill="url(#grid)"/>
+  <g fill="none" stroke="#72634d" stroke-width="1.4" opacity=".6">
+    <path d="M0 95L120 111 235 139 337 132 462 98 590 94 800 54"/>
+    <path d="M52 330L143 242 245 214 333 186 449 171 569 165 700 136 800 120"/>
+    <path d="M0 190L109 179 224 178 315 195 398 231 518 260 650 265 800 292"/>
+    <path d="M126 0L157 84 189 147 240 222 283 330"/>
+    <path d="M312 0L326 69 344 130 376 193 392 250 435 330"/>
+    <path d="M524 0L500 72 467 142 461 207 500 330"/>
+    <path d="M700 0L646 83 617 156 627 230 671 330"/>
+  </g>
+  <path d="M0 231Q96 217 172 236T313 233T444 224T584 239T800 224" stroke="#8f8068" stroke-width="5" fill="none" opacity=".65"/>
+  <path d="M391 55L409 48 427 55 437 69 430 84 438 95 424 111 407 107 396 93 385 81Z" fill="#403a2f" stroke="#a89576"/>
+  <path d="M391 55L409 48 427 55 437 69 430 84 438 95 424 111 407 107 396 93 385 81Z" fill="url(#water)"/>
+  <g font-family="Arial, sans-serif" font-size="13" fill="#d4c2a3">
+    <g fill="#d6b98b"><circle cx="151" cy="105" r="4"/><circle cx="272" cy="236" r="4"/><circle cx="414" cy="258" r="4"/></g>
+    <text x="162" y="101">HITEC City</text>
+    <text x="215" y="258">Golconda Fort</text>
+    <text x="426" y="263">Charminar</text>
+    <text x="449" y="72">Hussain Sagar</text>
+    <text x="550" y="235" fill="#a99a81" font-style="italic">Musi River</text>
+  </g>
+  <g transform="translate(456 151)">
+    <circle r="18" fill="#d6b98b" opacity=".15"/><circle r="10" fill="none" stroke="#d6b98b"/>
+    <circle r="4" fill="#e7c99a"/>
+    <text x="18" y="-8" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#eee5d5">Hyderabad</text>
+  </g>
+  <g fill="#a99a81" font-family="monospace" font-size="10" letter-spacing="1">
+    <text x="18" y="22">HYDERABAD · SCHEMATIC</text>
+    <text x="18" y="313">17.3850° N / 78.4867° E</text>
+    <text x="757" y="24">N</text>
+  </g>
+  <path d="M761 34l-5 13 5-3 5 3Z" fill="#d6b98b"/>
+</svg>
