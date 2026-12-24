@@ -6,14 +6,18 @@ const routes = require('./public/routes');
 const root = path.join(__dirname, 'public');
 const githubUser = process.env.GITHUB_USERNAME || 'Manigopal2006';
 const leetcodeUser = process.env.LEETCODE_USERNAME || 'manigopal_Kakkireni';
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpeg': 'image/jpeg' };
 const cache = new Map();
 
 async function cached(key, load) {
   const entry = cache.get(key);
   if (entry && entry.expires > Date.now()) return entry.promise;
   const promise = load().catch(error => { cache.delete(key); throw error; });
-  cache.set(key, { promise, expires: Date.now() + 10 * 60 * 1000 });
+  const entryToCache = { promise, expires: Date.now() + 10 * 60 * 1000 };
+  cache.set(key, entryToCache);
+  promise.then(value => {
+    if (value?.offlineSnapshot) entryToCache.expires = Date.now() + 30000;
+  }, () => {});
   return promise;
 }
 
@@ -33,34 +37,14 @@ async function githubActivity() {
     github('/users/' + githubUser),
     github('/users/' + githubUser + '/repos?type=owner&sort=pushed&per_page=100')
   ]);
-  const recentRepos = repos.filter(r => !r.fork && !r.archived).slice(0, 12);
-  const results = await Promise.allSettled(recentRepos.map(async repo => {
-    const commits = await github('/repos/' + repo.full_name + '/commits?author=' + encodeURIComponent(githubUser) + '&per_page=8');
-    return commits.map(c => ({
-      sha: c.sha, message: c.commit.message.split('\n')[0],
-      date: c.commit.committer?.date || c.commit.author.date, url: c.html_url, repo: repo.name
-    }));
+  const repositories = repos.filter(r => !r.fork && !r.archived).slice(0, 12).map(r => ({
+    name: r.name, description: r.description, language: r.language, url: r.html_url, updated: r.pushed_at || r.updated_at
   }));
-  const commits = results.flatMap(r => r.status === 'fulfilled' ? r.value : [])
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 12);
-  const solarRepos = recentRepos.map((repo, index) => ({
-    name: repo.name, url: repo.html_url, language: repo.language,
-    updated: repo.pushed_at || repo.updated_at,
-    commits: results[index].status === 'fulfilled' ? results[index].value.map(c => ({ sha: c.sha, date: c.date })) : []
-  }));
-  let linkedRepos = [];
-  try {
-    const configured = JSON.parse(fs.readFileSync(path.join(__dirname, 'repo-links.json'), 'utf8'));
-    if (Array.isArray(configured)) linkedRepos = configured;
-  } catch {}
   return {
     username: profile.login, url: profile.html_url, repos: profile.public_repos,
     followers: profile.followers, following: profile.following,
     stars: repos.reduce((sum, r) => sum + r.stargazers_count, 0),
-    recentRepos: recentRepos.slice(0, 5).map(r => ({
-      name: r.name, description: r.description, language: r.language, url: r.html_url, updated: r.pushed_at
-    })),
-    solarRepos, linkedRepos, commits, partial: results.some(r => r.status === 'rejected')
+    repositories, recentRepos: repositories.slice(0, 5)
   };
 }
 
@@ -91,7 +75,17 @@ http.createServer(async (req, res) => {
     if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
     try {
       if (url.pathname === '/api/config') return json(res, 200, { githubUser, leetcodeUser });
-      if (url.pathname === '/api/github') return json(res, 200, await cached('github', githubActivity));
+      if (url.pathname === '/api/github') {
+        const activity = await cached('github', async () => {
+          try { return await githubActivity(); }
+          catch (error) {
+            if (githubUser.toLowerCase() !== 'manigopal2006') throw error;
+            const snapshot = JSON.parse(fs.readFileSync(path.join(__dirname, 'github-snapshot.json'), 'utf8'));
+            return { ...snapshot, offlineSnapshot: true };
+          }
+        });
+        return json(res, 200, activity);
+      }
       if (url.pathname === '/api/leetcode') {
         const username = url.searchParams.get('username') || leetcodeUser;
         if (!/^[a-zA-Z0-9_-]{1,30}$/.test(username)) return json(res, 400, { error: 'Enter a valid LeetCode username' });
@@ -103,8 +97,11 @@ http.createServer(async (req, res) => {
     }
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
+  if (/^\/spectate\/(startups|workbench)(?:\/|$)/.test(url.pathname)) {
+    res.writeHead(302, { Location: '/' }); res.end(); return;
+  }
   const page = routes.get(url.pathname);
-  if (page && ['/spectate', '/spectate/solar'].includes(url.pathname.replace(/\/$/, ''))) {
+  if (page && ['/simple', '/spectate', '/spectate/solar', '/spectate/commits'].includes(url.pathname.replace(/\/$/, ''))) {
     res.writeHead(302, { Location: page.path + url.search }); res.end(); return;
   }
   if (!page && !path.extname(url.pathname)) { res.writeHead(404); res.end('Page not found'); return; }

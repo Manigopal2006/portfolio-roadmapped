@@ -8,19 +8,14 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <svg id="edge-waves" aria-hidden="true" focusable="false"></svg>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/" data-route aria-label="Manigopal portfolio home">
-        <span class="brand-icon" aria-hidden="true">MK</span>
+        <img class="brand-photo" src="/profile.jpeg" alt="" width="38" height="38">
         <span>Portfolio</span>
       </a>
       <div class="header-controls">
-        <div class="mode-switch" role="group" aria-label="Portfolio view">
-          <button data-mode="spectate" aria-pressed="true">Solar view</button>
-          <button data-mode="normal" aria-pressed="false">Simple view</button>
-        </div>
-        <span class="divider"></span>
-        <label class="color-control" title="Choose accent color"><span class="sr-only">Accent color</span><input id="accent-color" type="color" value="#d6b98b"></label>
         <button id="theme" class="theme-button" aria-label="Switch to light mode" title="Switch color theme">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
         </button>
@@ -30,12 +25,9 @@
   <main id="home" class="shell">
     <section class="hero" aria-labelledby="name-heading">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> PERSONAL PORTFOLIO <span class="eyebrow-line"></span> 2027</div>
         <h1 id="name-heading" class="matrix-name"><span class="sr-only">Manigopal Kakkireni</span><canvas id="matrix" aria-hidden="true"></canvas></h1>
-        <p class="hero-role">Computer Science <span>&</span> Systems Engineering</p>
-        <div class="animation-controls">
-          <button id="motion-toggle" type="button" aria-label="Pause name animation">Pause animation</button>
-        </div>
+        <p class="hero-role">computer science and growing</p>
+        <p class="hero-interests">AI/ML <span>·</span> Operating systems <span>·</span> Linux</p>
       </div>
     </section>
     <div class="content-layout">
@@ -45,8 +37,6 @@
   </main>
   <footer class="footer shell"><span>© 2026 Manigopal Kakkireni</span><a href="/" data-route>Portfolio home ↑</a></footer>
   <script src="/routes.js"></script>
-  <script src="/solar-model.js"></script>
-  <script src="/solar-view.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

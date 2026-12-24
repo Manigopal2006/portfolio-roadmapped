@@ -1,0 +1,168 @@
+{
+  "username": "Manigopal2006",
+  "url": "https://github.com/Manigopal2006",
+  "repos": 83,
+  "followers": null,
+  "following": null,
+  "stars": null,
+  "snapshotAt": "2026-12-24T09:42:40.731Z",
+  "recentRepos": [
+    {
+      "name": "portfolio-roadmapped",
+      "url": "https://github.com/Manigopal2006/portfolio-roadmapped",
+      "language": "JavaScript",
+      "description": null,
+      "updated": "2026-12-24T09:27:53Z",
+      "stars": 0,
+      "commits": [
+        {
+          "sha": "13c284507a6f38adb817e6506f0d40fec00335d0",
+          "date": "2026-12-24T09:27:50Z"
+        },
+        {
+          "sha": "7bc8412eabeb620743833bb54956d2efb2e53852",
+          "date": "2026-12-24T08:58:46Z"
+        },
+        {
+          "sha": "e10c0156870bf40fddaced64c35a98ae5dd64161",
+          "date": "2026-12-24T08:46:35Z"
+        }
+      ]
+    },
+    {
+      "name": "7-3-pattern-for-ml-autocorrection",
+      "url": "https://github.com/Manigopal2006/7-3-pattern-for-ml-autocorrection",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-23T09:18:59Z",
+      "stars": 0,
+      "commits": []
+    },
+    {
+      "name": "UPI-bounded-product-taxing",
+      "url": "https://github.com/Manigopal2006/UPI-bounded-product-taxing",
+      "language": null,
+      "description": "based on location and purchase time stamp, upi forked with online company and govt database will bring discounted rates and subsidies to local farmers, employees, producers, and developers for future market",
+      "updated": "2026-12-22T07:17:45Z",
+      "stars": 0,
+      "commits": []
+    },
+    {
+      "name": "NoReaction",
+      "url": "https://github.com/Manigopal2006/NoReaction",
+      "language": null,
+      "description": "wrapper for react and node which has global interpreter and package editor to experiment online projects without installing npm everytime",
+      "updated": "2026-12-21T13:56:17Z",
+      "stars": 0,
+      "commits": []
+    },
+    {
+      "name": "ultra-freq-mesh-tracking-for-badminton-racquet",
+      "url": "https://github.com/Manigopal2006/ultra-freq-mesh-tracking-for-badminton-racquet",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-21T13:27:36Z",
+      "stars": 0,
+      "commits": []
+    }
+  ],
+  "partial": true,
+  "repositories": [
+    {
+      "name": "portfolio-roadmapped",
+      "url": "https://github.com/Manigopal2006/portfolio-roadmapped",
+      "language": "JavaScript",
+      "description": null,
+      "updated": "2026-12-24T09:27:53Z",
+      "stars": 0
+    },
+    {
+      "name": "7-3-pattern-for-ml-autocorrection",
+      "url": "https://github.com/Manigopal2006/7-3-pattern-for-ml-autocorrection",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-23T09:18:59Z",
+      "stars": 0
+    },
+    {
+      "name": "UPI-bounded-product-taxing",
+      "url": "https://github.com/Manigopal2006/UPI-bounded-product-taxing",
+      "language": null,
+      "description": "based on location and purchase time stamp, upi forked with online company and govt database will bring discounted rates and subsidies to local farmers, employees, producers, and developers for future market",
+      "updated": "2026-12-22T07:17:45Z",
+      "stars": 0
+    },
+    {
+      "name": "NoReaction",
+      "url": "https://github.com/Manigopal2006/NoReaction",
+      "language": null,
+      "description": "wrapper for react and node which has global interpreter and package editor to experiment online projects without installing npm everytime",
+      "updated": "2026-12-21T13:56:17Z",
+      "stars": 0
+    },
+    {
+      "name": "ultra-freq-mesh-tracking-for-badminton-racquet",
+      "url": "https://github.com/Manigopal2006/ultra-freq-mesh-tracking-for-badminton-racquet",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-21T13:27:36Z",
+      "stars": 0
+    },
+    {
+      "name": "ai-behaviour-and-hallucination-checklist",
+      "url": "https://github.com/Manigopal2006/ai-behaviour-and-hallucination-checklist",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-21T11:13:05Z",
+      "stars": 0
+    },
+    {
+      "name": "lodecible-signature-and-executable-code",
+      "url": "https://github.com/Manigopal2006/lodecible-signature-and-executable-code",
+      "language": null,
+      "description": "an executable code sent through sound waves",
+      "updated": "2026-12-20T16:49:41Z",
+      "stars": 0
+    },
+    {
+      "name": "venom-alias-rattle",
+      "url": "https://github.com/Manigopal2006/venom-alias-rattle",
+      "language": "Rust",
+      "description": null,
+      "updated": "2026-12-19T17:58:30Z",
+      "stars": 1
+    },
+    {
+      "name": "benchmarking-autodebugger-which-considers-comments-as-facts",
+      "url": "https://github.com/Manigopal2006/benchmarking-autodebugger-which-considers-comments-as-facts",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-19T14:43:46Z",
+      "stars": 0
+    },
+    {
+      "name": "ai-agent-that-notifies-when-there-are-jobs-for-freshers-with-multiple-link-capability",
+      "url": "https://github.com/Manigopal2006/ai-agent-that-notifies-when-there-are-jobs-for-freshers-with-multiple-link-capability",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-18T15:14:26Z",
+      "stars": 0
+    },
+    {
+      "name": "ml-based-bluetooth-host-transfer-and-sharing",
+      "url": "https://github.com/Manigopal2006/ml-based-bluetooth-host-transfer-and-sharing",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-18T14:48:41Z",
+      "stars": 0
+    },
+    {
+      "name": "inertial-navigation-systems-using-beacons",
+      "url": "https://github.com/Manigopal2006/inertial-navigation-systems-using-beacons",
+      "language": null,
+      "description": null,
+      "updated": "2026-12-18T14:45:12Z",
+      "stars": 0
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Manigopal Kakkireni Portfolio
 
-A responsive portfolio with a black and beige palette, flat lists, animated dot matrix lettering, light and dark themes, and Normal and Spectate views.
+A responsive portfolio with a profile photo, animated dot-matrix name, dark and light themes, and expandable section navigation.
 
 ## Run locally
 
@@ -10,46 +10,63 @@ Use Node.js 18 or newer.
 npm start
 ```
 
-Open http://localhost:3000. Set `PORT` to change the port.
+Open http://localhost:3000. Set `PORT` to change the port. Run `npm test` for the test suite.
 
-## Configure profiles
+## Pages
 
-GitHub defaults to `Manigopal2006`. Set `GITHUB_USERNAME` to change it. Spectate shows public repository statistics, recent repositories and commits sampled from the default branches of up to eight recently updated repositories.
+The portfolio opens at `/`. About, Education, Projects, Credentials and Location have dedicated pages under `/normal`. GitHub and LeetCode are available from the same navigation. Education, projects, credentials and repositories have expandable navigation where applicable.
 
-Set `LEETCODE_USERNAME` to display the owner's public LeetCode statistics by default. Visitors can also enter a username in the LeetCode section. That choice is saved in their browser.
+Old `/simple`, `/spectate` and `/spectate/solar` links redirect to the home page.
 
-```sh
-GITHUB_USERNAME=Manigopal2006 LEETCODE_USERNAME=your_username npm start
-```
+## Content and settings
 
-The server retrieves public data from GitHub and LeetCode and caches successful responses for ten minutes. Availability depends on the upstream services and their rate limits. The API routes require the Node server.
+Edit `public/app.js` for the bio, contact links, education, projects and credentials. The profile photo is `public/profile.jpeg`. Routes live in `public/routes.js` and styles in `public/styles.css`.
 
-## Edit content
+The server defaults to GitHub user `Manigopal2006` and LeetCode user `manigopal_Kakkireni`. Override them with `GITHUB_USERNAME` and `LEETCODE_USERNAME`.
 
-Edit `public/app.js` for the bio, projects, credentials, startup ideas and location. The startup ideas are illustrative and project deployment status remains unconfirmed. The location section includes a local schematic of Hyderabad and an optional interactive OpenStreetMap view.
+GitHub and LeetCode data are cached for ten minutes. If GitHub is unavailable for the default account, the server uses the dated public repository snapshot in `github-snapshot.json`. Theme preferences are saved in the browser. Name animation respects reduced-motion preferences.
 
-Styles live in `public/styles.css`. The name animation respects reduced motion preferences and the theme is saved in the browser.
+---
 
-## Repository solar model
+# Personal profile
 
-The GitHub view shows up to twelve recently updated public repositories. Distance from the centre is based on the age of each repository's last push, using a logarithmic scale so older updates remain visible.
+![Manigopal Kakkireni](public/profile.jpeg)
 
-An eclipse appears when two repositories share a sampled commit, have commits in the same UTC minute, or are explicitly linked. Each repository uses up to eight recent commits by the configured GitHub user. GitHub rate limits can leave the sample incomplete.
+## About me
 
-To publish links for all visitors, add repository name pairs to `repo-links.json`, for example `[["repo-one", "repo-two"]]`. The link editor in the solar model also supports links saved in the current browser.
+I’m Manigopal Kakkireni, a Computer Science student at VIT-AP University based in Hyderabad, India. I’m interested in AI/ML, operating systems, Linux, embedded engineering and data science. I enjoy building software that turns ideas into working tools. Outside computing, I follow Formula 1 and motorsport engineering and enjoy photography.
 
-The default LeetCode profile is `manigopal_Kakkireni`. Set `LEETCODE_USERNAME` to override it.
+## Education
 
-The color picker adjusts the light and dark palettes together. Theme and color selections are stored in the browser.
+| Stage | Institution | Location | Board or degree | Result | Year |
+| --- | --- | --- | --- | --- | --- |
+| Class X | Srujana School | Suryapet, Telangana | SSC Board, Telangana | 10 GPA | 2021 |
+| Class XII | Narayana NGCO College | Hyderabad, Telangana | TSBIE | 93.3% | 2023 |
+| Undergraduate | VIT-AP | — | B.Tech, Computer Science and Engineering | 8.07 CGPA | Expected 2027 |
 
-## Pages and navigation
+## Projects
 
-The home page is at `/` and the Spectate overview is at `/spectate`.
+- **Custom OS Microkernel** — A custom microkernel exploring local thread execution, process snapshots and interrupt-driven I/O. C, C++, Linux and IPC.
+- **[venom-alias-rattle](https://github.com/Manigopal2006/venom-alias-rattle)** — A Rust project.
+- **[7:3 — ML autocorrection](https://github.com/Manigopal2006/7-3-pattern-for-ml-autocorrection)** — An exploration of the 7:3 pattern for machine learning autocorrection.
 
-Normal pages include `/normal/about`, `/normal/projects`, `/normal/credentials` and `/normal/location`. Project and certificate details have their own URLs beneath their index pages.
+## Credentials
 
-Spectate pages include `/spectate/github`, `/spectate/solar`, `/spectate/commits`, `/spectate/repositories`, `/spectate/leetcode`, `/spectate/startups` and `/spectate/workbench`. Startup and workbench entries also have individual pages.
+- AWS Certified Solutions Architect – Associate — Amazon Web Services
+- MATLAB Onramp — MathWorks
+- Cloud Architecting — AWS Academy Graduate
+- Cloud Foundations — AWS Academy Graduate
 
-Route definitions live in `public/routes.js`. The Node server serves each registered page directly, including on refresh. Older section links such as `/#projects` redirect to their corresponding pages.
+## Contact and profiles
 
-The interface uses the native macOS system font stack. The dot matrix name randomly chooses a wave or sequential animation and direction every cycle. Visitors can pause it, and reduced motion preferences are respected by default.
+- [LinkedIn](https://www.linkedin.com/in/manigopal-kakkireni-8788743a8/)
+- [GitHub](https://github.com/Manigopal2006)
+- [LeetCode](https://leetcode.com/u/manigopal_Kakkireni/)
+- [Unstop](https://unstop.com/u/kgop8998)
+- [Instagram](https://www.instagram.com/mani.ism_/)
+- [Gmail](mailto:manigopal871@gmail.com)
+
+## Collections
+
+- [Photography on Google Drive](https://drive.google.com/drive/folders/1BfT4KOwmd3pu-WSQamVkINPBarFaIVsd?usp=share_link)
+- [Certificates on Google Drive](https://drive.google.com/drive/folders/1szoF0P-E1_urwL1bY6nvVYu29shk83we?usp=sharing)
