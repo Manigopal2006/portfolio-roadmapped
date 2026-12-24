@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manigopal Kakkireni — computer science, systems and creative engineering portfolio.">
+  <title>Manigopal Kakkireni | Portfolio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="Manigopal portfolio home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>PORTFOLIO <b> / MK</b></span>
+      </a>
+      <div class="header-controls">
+        <div class="mode-switch" role="group" aria-label="Access mode">
+          <button data-mode="normal" aria-pressed="true"><span class="mode-symbol">◉</span> Normal</button>
+          <button data-mode="spectate" aria-pressed="false"><span class="mode-symbol">◎</span> Spectate</button>
+        </div>
+        <span class="divider"></span>
+        <button id="theme" class="theme-button" aria-label="Switch to light mode" title="Switch color theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="home" class="shell">
+    <section class="hero" aria-labelledby="name-heading">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> PERSONAL PORTFOLIO <span class="eyebrow-line"></span> 2027</div>
+        <h1 id="name-heading" class="matrix-name"><span class="sr-only">Manigopal Kakkireni</span><canvas id="matrix" aria-hidden="true"></canvas></h1>
+        <p class="hero-role">Computer Science <span>&</span> Systems Engineering</p>
+        <div class="animation-controls">
+          <span>NAME EFFECT</span>
+          <div class="effect-switch" role="group" aria-label="Name animation">
+            <button data-effect="wave" aria-pressed="true">Wave</button>
+            <button data-effect="sequential" aria-pressed="false">Sequential</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="art-corner tl"></div><div class="art-corner tr"></div><div class="art-corner bl"></div><div class="art-corner br"></div>
+        <svg class="orbit" viewBox="0 0 340 260" fill="none">
+          <defs>
+            <radialGradient id="halo"><stop stop-color="#caff54" stop-opacity=".3"/><stop offset="1" stop-color="#caff54" stop-opacity="0"/></radialGradient>
+            <radialGradient id="core" cx=".3" cy=".25"><stop stop-color="#f1ffb5"/><stop offset=".4" stop-color="#c4ff4c"/><stop offset="1" stop-color="#689600"/></radialGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <circle cx="170" cy="130" r="110" fill="url(#halo)"/>
+          <g stroke="currentColor" stroke-width=".85" opacity=".74">
+            <circle cx="170" cy="130" r="91" stroke-dasharray="2 5" opacity=".6"/>
+            <circle cx="170" cy="130" r="74" opacity=".35"/>
+            <ellipse cx="170" cy="130" rx="125" ry="42" transform="rotate(-25 170 130)"/>
+            <ellipse cx="170" cy="130" rx="125" ry="42" transform="rotate(25 170 130)"/>
+            <ellipse cx="170" cy="130" rx="125" ry="42" transform="rotate(75 170 130)"/>
+            <ellipse cx="170" cy="130" rx="125" ry="42" transform="rotate(125 170 130)"/>
+            <ellipse cx="170" cy="130" rx="105" ry="56" transform="rotate(-5 170 130)" opacity=".55"/>
+            <path d="M30 130h280M170 13v234" stroke-dasharray="3 5" opacity=".5"/>
+          </g>
+          <circle cx="170" cy="130" r="22" fill="#b9ff35" filter="url(#glow)" opacity=".65"/>
+          <circle cx="170" cy="130" r="15" fill="url(#core)"/>
+          <circle cx="65" cy="173" r="4" fill="#ccff55"/>
+          <circle cx="254" cy="64" r="3" fill="#ccff55"/>
+          <circle cx="235" cy="222" r="2.5" fill="#ccff55"/>
+        </svg>
+        <span class="art-label">FIG. 01 <i></i> SYSTEM ORBIT</span>
+        <span class="art-coordinate">M / K</span>
+      </div>
+    </section>
+    <div class="content-layout">
+      <nav class="section-nav" aria-label="Portfolio sections" id="section-nav"></nav>
+      <div class="sections" id="sections"></div>
+    </div>
+  </main>
+  <footer class="footer shell"><span>© 2026 Manigopal Kakkireni</span><a href="#home">Back to top ↑</a></footer>
+  <script src="/app.js"></script>
+</body>
+</html>
