@@ -65,6 +65,7 @@ I’m Manigopal Kakkireni, a Computer Science student at VIT-AP University based
 - [Unstop](https://unstop.com/u/kgop8998)
 - [Instagram](https://www.instagram.com/mani.ism_/)
 - [Gmail](mailto:manigopal871@gmail.com)
+- [hirext](https://hirext.in/u/manigopal)
 
 ## Collections
 
